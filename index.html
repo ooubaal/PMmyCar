@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
 
     <!-- Custom Style Sheet -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261219">
 </head>
 <body>
     <div class="app-container">
@@ -149,45 +149,211 @@
                         <!-- LEFT COLUMN: Readiness & Spending Overview -->
                         <div class="dashboard-col">
                             
-                            <!-- Card 1: Vehicle Health & Readiness Hub -->
+                            <!-- Card 1: Vehicle Health & Readiness Hub (Side-Profile X-Ray Diagnostic Map) -->
                             <div class="glass-card car-status-card" id="card-vehicle-readiness">
-                                <div class="card-header" style="width: 100%; margin-bottom: 8px;">
-                                    <h3>🚗 ความพร้อมใช้งานของรถ</h3>
+                                <div class="card-header" style="width: 100%; margin-bottom: 10px;">
+                                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                        <h3>🚗 ความพร้อมใช้งานของรถ</h3>
+                                        <span class="hud-readiness-pill" id="hud-readiness-pill">
+                                            <span class="hud-pill-dot" id="hud-pill-dot"></span>
+                                            <span>ความพร้อม</span>
+                                            <strong id="health-percent">100%</strong>
+                                        </span>
+                                    </div>
                                     <span id="readiness-summary-tag" class="status-tag tag-healthy">คำนวณสถานะ...</span>
                                 </div>
 
-                                <div class="readiness-gauge-row">
-                                    <div class="status-gauge-container">
-                                        <svg class="status-gauge" viewBox="0 0 120 120">
-                                            <circle class="gauge-bg" cx="60" cy="60" r="50"></circle>
-                                            <circle class="gauge-fill" id="gauge-health-fill" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"></circle>
+                                <!-- Interactive Side-Profile X-Ray Car Stage -->
+                                <div class="car-xray-stage" id="car-xray-stage">
+                                    <!-- Top-left mini HUD legend inside garage stage -->
+                                    <div class="xray-stage-hud-top">
+                                        <span class="xray-hud-label">X-RAY DIAGNOSTIC</span>
+                                        <span class="xray-hud-hint" id="xray-hud-hint">คลิกจุดบนตัวรถเพื่อดูรายละเอียด</span>
+                                    </div>
+
+                                    <!-- Car Blueprint SVG Container (aspect 600:220) -->
+                                    <div class="car-xray-canvas">
+                                        <svg class="car-xray-svg" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid meet" aria-label="แผนผังสถานะอะไหล่รถยนต์มุมด้านข้าง">
+                                            <defs>
+                                                <linearGradient id="carBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                    <stop offset="0%" stop-color="rgba(0, 229, 255, 0.14)" />
+                                                    <stop offset="55%" stop-color="rgba(16, 28, 52, 0.55)" />
+                                                    <stop offset="100%" stop-color="rgba(124, 77, 255, 0.16)" />
+                                                </linearGradient>
+                                                <linearGradient id="carGlassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                                    <stop offset="0%" stop-color="rgba(0, 229, 255, 0.22)" />
+                                                    <stop offset="100%" stop-color="rgba(10, 18, 36, 0.45)" />
+                                                </linearGradient>
+                                                <linearGradient id="headlightBeam" x1="100%" y1="50%" x2="0%" y2="50%">
+                                                    <stop offset="0%" stop-color="rgba(0, 229, 255, 0.35)" />
+                                                    <stop offset="100%" stop-color="rgba(0, 229, 255, 0)" />
+                                                </linearGradient>
+                                                <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+                                                    <stop offset="0%" stop-color="rgba(0, 229, 255, 0.22)" />
+                                                    <stop offset="100%" stop-color="rgba(0, 229, 255, 0)" />
+                                                </radialGradient>
+                                                <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                                    <feGaussianBlur stdDeviation="2.5" result="blur" />
+                                                    <feMerge>
+                                                        <feMergeNode in="blur" />
+                                                        <feMergeNode in="SourceGraphic" />
+                                                    </feMerge>
+                                                </filter>
+                                            </defs>
+
+                                            <!-- Futuristic Garage Floor Grid & Underglow -->
+                                            <ellipse cx="300" cy="190" rx="255" ry="14" fill="url(#floorGlow)" />
+                                            <line x1="25" y1="190" x2="575" y2="190" stroke="rgba(0, 229, 255, 0.28)" stroke-width="1" stroke-dasharray="6 4" />
+                                            <line x1="55" y1="202" x2="545" y2="202" stroke="rgba(255, 255, 255, 0.06)" stroke-width="1" />
+
+                                            <!-- Subtle Headlight Beam -->
+                                            <polygon points="54,122 6,105 6,144 54,132" fill="url(#headlightBeam)" />
+
+                                            <!-- Car Outer Body Silhouette (Sleek Sport Sedan Facing Left) -->
+                                            <path class="xray-car-body"
+                                                d="M 48,148
+                                                   C 46,130 56,115 80,108
+                                                   L 168,96
+                                                   C 188,93 204,87 220,74
+                                                   C 250,49 286,43 340,43
+                                                   C 394,43 438,57 480,86
+                                                   L 536,95
+                                                   C 551,98 559,109 557,128
+                                                   L 553,150
+                                                   C 551,158 543,162 529,162
+                                                   L 492,162
+                                                   A 40,40 0 0,0 412,162
+                                                   L 188,162
+                                                   A 40,40 0 0,0 108,162
+                                                   L 64,162
+                                                   C 51,162 46,156 48,148 Z"
+                                                fill="url(#carBodyGrad)"
+                                                stroke="rgba(0, 229, 255, 0.65)"
+                                                stroke-width="2"
+                                                filter="url(#neonGlow)" />
+
+                                            <!-- Character Body Crease Line -->
+                                            <path d="M 88,118 L 195,112 L 482,102 L 545,108" fill="none" stroke="rgba(0, 229, 255, 0.22)" stroke-width="1.2" />
+
+                                            <!-- Side Windows (Greenhouse) -->
+                                            <path d="M 220,86 C 248,60 282,53 332,53 L 332,90 L 218,90 Z" fill="url(#carGlassGrad)" stroke="rgba(0, 229, 255, 0.42)" stroke-width="1.3" />
+                                            <path d="M 342,53 C 388,53 426,65 458,88 L 342,90 Z" fill="url(#carGlassGrad)" stroke="rgba(0, 229, 255, 0.42)" stroke-width="1.3" />
+
+                                            <!-- X-RAY INTERNAL MECHANICAL COMPONENTS -->
+                                            <!-- 1. Battery Box (Front Nose) -->
+                                            <g class="xray-part-shape" id="xray-shape-battery">
+                                                <rect x="70" y="117" width="24" height="20" rx="3" />
+                                                <line x1="75" y1="114" x2="75" y2="117" stroke-width="2" />
+                                                <line x1="89" y1="114" x2="89" y2="117" stroke-width="2" />
+                                            </g>
+
+                                            <!-- 2. Air Filter / Intake Housing (Upper Engine Bay) -->
+                                            <g class="xray-part-shape" id="xray-shape-airfilter">
+                                                <rect x="100" y="103" width="32" height="15" rx="3" />
+                                                <line x1="106" y1="107" x2="126" y2="107" stroke-width="1" />
+                                                <line x1="106" y1="112" x2="126" y2="112" stroke-width="1" />
+                                                <path d="M 132,110 L 146,110 L 146,120" fill="none" stroke-width="1.5" />
+                                            </g>
+
+                                            <!-- 3. Engine Block (Main Front Bay) -->
+                                            <g class="xray-part-shape" id="xray-shape-engine">
+                                                <rect x="122" y="121" width="44" height="30" rx="4" />
+                                                <line x1="130" y1="126" x2="130" y2="145" stroke-width="1.2" />
+                                                <line x1="140" y1="126" x2="140" y2="145" stroke-width="1.2" />
+                                                <line x1="150" y1="126" x2="150" y2="145" stroke-width="1.2" />
+                                                <line x1="158" y1="126" x2="158" y2="145" stroke-width="1.2" />
+                                            </g>
+
+                                            <!-- 4. Transmission / Gearbox (Behind Engine) -->
+                                            <g class="xray-part-shape" id="xray-shape-gearbox">
+                                                <path d="M 169,126 L 200,130 L 200,150 L 169,150 Z" />
+                                                <circle cx="183" cy="140" r="5" />
+                                            </g>
+
+                                            <!-- 5. Cabin AC Filter / Blower (Behind Dashboard) -->
+                                            <g class="xray-part-shape" id="xray-shape-cabin-ac">
+                                                <rect x="210" y="100" width="26" height="22" rx="3" />
+                                                <line x1="215" y1="106" x2="231" y2="106" stroke-width="1" />
+                                                <line x1="215" y1="111" x2="231" y2="111" stroke-width="1" />
+                                                <line x1="215" y1="116" x2="231" y2="116" stroke-width="1" />
+                                            </g>
+
+                                            <!-- Subtle Interior Seats & Steering Wireframe -->
+                                            <g stroke="rgba(255, 255, 255, 0.12)" fill="none" stroke-width="1.2">
+                                                <!-- Steering wheel -->
+                                                <line x1="242" y1="102" x2="255" y2="92" />
+                                                <ellipse cx="257" cy="91" rx="3" ry="8" transform="rotate(-25 257 91)" />
+                                                <!-- Front seat -->
+                                                <path d="M 272,144 L 306,144 L 316,96 C 317,91 312,88 308,92 L 298,134 L 272,134 Z" />
+                                                <!-- Rear seat -->
+                                                <path d="M 358,144 L 395,144 L 408,98 C 409,93 404,90 400,94 L 388,134 L 358,134 Z" />
+                                            </g>
+
+                                            <!-- 6. Cabin Air Purifier (Center Console) -->
+                                            <g class="xray-part-shape" id="xray-shape-purifier">
+                                                <rect x="320" y="112" width="22" height="26" rx="4" />
+                                                <circle cx="331" cy="122" r="4" />
+                                            </g>
+
+                                            <!-- 7. Exhaust / Rear Chassis Line -->
+                                            <path d="M 200,154 L 410,154 L 495,152 L 542,152" fill="none" stroke="rgba(255, 255, 255, 0.14)" stroke-width="2" stroke-dasharray="4 3" />
+
+                                            <!-- Headlight & Taillight Accents -->
+                                            <path d="M 53,123 L 84,116 L 80,127 L 53,131 Z" fill="rgba(0, 229, 255, 0.85)" filter="url(#neonGlow)" />
+                                            <path d="M 534,104 L 554,108 L 552,118 L 532,114 Z" fill="rgba(255, 82, 82, 0.85)" />
+
+                                            <!-- Front Wheel Assembly -->
+                                            <g class="xray-wheel" id="xray-wheel-front" transform="translate(148, 158)">
+                                                <circle class="wheel-tire" r="30" />
+                                                <circle class="wheel-rim" r="19" />
+                                                <circle class="wheel-hub" r="6" />
+                                                <line x1="-18" y1="0" x2="18" y2="0" class="wheel-spoke" />
+                                                <line x1="0" y1="-18" x2="0" y2="18" class="wheel-spoke" />
+                                                <line x1="-13" y1="-13" x2="13" y2="13" class="wheel-spoke" />
+                                                <line x1="-13" y1="13" x2="13" y2="-13" class="wheel-spoke" />
+                                                <!-- Brake Caliper -->
+                                                <path class="wheel-caliper" d="M 11,-10 A 15,15 0 0,1 11,10" />
+                                            </g>
+
+                                            <!-- Rear Wheel Assembly -->
+                                            <g class="xray-wheel" id="xray-wheel-rear" transform="translate(452, 158)">
+                                                <circle class="wheel-tire" r="30" />
+                                                <circle class="wheel-rim" r="19" />
+                                                <circle class="wheel-hub" r="6" />
+                                                <line x1="-18" y1="0" x2="18" y2="0" class="wheel-spoke" />
+                                                <line x1="0" y1="-18" x2="0" y2="18" class="wheel-spoke" />
+                                                <line x1="-13" y1="-13" x2="13" y2="13" class="wheel-spoke" />
+                                                <line x1="-13" y1="13" x2="13" y2="-13" class="wheel-spoke" />
+                                                <!-- Brake Caliper -->
+                                                <path class="wheel-caliper" d="M -11,-10 A 15,15 0 0,0 -11,10" />
+                                            </g>
                                         </svg>
-                                        <div class="gauge-text">
-                                            <span class="gauge-percent" id="health-percent">100%</span>
-                                            <span class="gauge-lbl" id="health-percent-lbl">ความพร้อม</span>
+
+                                        <!-- Dynamic Interactive Hotspot Pins Overlay -->
+                                        <div class="car-hotspots-layer" id="car-hotspots-layer">
+                                            <!-- Populated dynamically by renderCarXrayMap() -->
                                         </div>
                                     </div>
-                                    <div class="readiness-info-col">
-                                        <div id="badge-readiness-desc" class="badge-readiness ready-green">
-                                            ✅ สภาพสมบูรณ์พร้อมเดินทาง 100%
+
+                                    <!-- Interactive Part Inspector Bar (HUD Detail Strip) -->
+                                    <div class="car-xray-inspector" id="car-xray-inspector">
+                                        <div class="inspector-placeholder">
+                                            <span>✨ คลิกจุดบนตัวรถเพื่อดูสถานะอะไหล่แต่ละชิ้น</span>
                                         </div>
-                                        <div class="readiness-subtext" id="readiness-detailed-subtext">
-                                            อะไหล่ทุกรายการได้รับการดูแลตามกำหนด
-                                        </div>
-                                        
-                                        <!-- Lifecycle Spectrum Bar -->
-                                        <div class="lifecycle-spectrum-container">
-                                            <div class="lifecycle-spectrum-bar">
-                                                <div class="spectrum-segment seg-healthy" id="spectrum-healthy" style="width: 100%;" title="ปกติ"></div>
-                                                <div class="spectrum-segment seg-warning" id="spectrum-warning" style="width: 0%;" title="ใกล้ครบกำหนด"></div>
-                                                <div class="spectrum-segment seg-overdue" id="spectrum-overdue" style="width: 0%;" title="เลยกำหนด"></div>
-                                            </div>
-                                            <div class="spectrum-legend">
-                                                <span class="spectrum-legend-item"><span class="legend-dot dot-healthy"></span> ปกติ <strong id="legend-count-healthy">0</strong></span>
-                                                <span class="spectrum-legend-item"><span class="legend-dot dot-warning"></span> ใกล้ครบ <strong id="legend-count-warning">0</strong></span>
-                                                <span class="spectrum-legend-item"><span class="legend-dot dot-overdue"></span> เลยกำหนด <strong id="legend-count-overdue">0</strong></span>
-                                            </div>
-                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Compact Lifecycle Spectrum Bar -->
+                                <div class="lifecycle-spectrum-container" style="margin-top: 10px;">
+                                    <div class="lifecycle-spectrum-bar">
+                                        <div class="spectrum-segment seg-healthy" id="spectrum-healthy" style="width: 100%;" title="ปกติ"></div>
+                                        <div class="spectrum-segment seg-warning" id="spectrum-warning" style="width: 0%;" title="ใกล้ครบกำหนด"></div>
+                                        <div class="spectrum-segment seg-overdue" id="spectrum-overdue" style="width: 0%;" title="เลยกำหนด"></div>
+                                    </div>
+                                    <div class="spectrum-legend">
+                                        <span class="spectrum-legend-item"><span class="legend-dot dot-healthy"></span> ปกติ <strong id="legend-count-healthy">0</strong></span>
+                                        <span class="spectrum-legend-item"><span class="legend-dot dot-warning"></span> ใกล้ครบ <strong id="legend-count-warning">0</strong></span>
+                                        <span class="spectrum-legend-item"><span class="legend-dot dot-overdue"></span> เลยกำหนด <strong id="legend-count-overdue">0</strong></span>
                                     </div>
                                 </div>
 
@@ -1162,6 +1328,6 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/th.js"></script>
 
     <!-- Core App JS -->
-    <script src="app.js"></script>
+    <script src="app.js?v=20261219"></script>
 </body>
 </html>

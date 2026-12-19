@@ -1615,57 +1615,50 @@ function renderDashboard() {
         spendingElem.innerText = totalSpending > 0 ? `฿${totalSpending.toLocaleString('th-TH')}` : '฿0';
     }
 
-    // 2. Vehicle PM Readiness Index & Gauge
+    // 2. Vehicle PM Readiness Index & Side-Profile X-Ray Diagnostic Map
     const readiness = getCarOverallHealth();
-    document.getElementById('health-percent').innerText = `${readiness}%`;
-    const dashOffset = 314 - (314 * readiness / 100);
-    const fillGauge = document.getElementById('gauge-health-fill');
-    fillGauge.setAttribute('stroke-dashoffset', dashOffset);
+    const healthPercentEl = document.getElementById('health-percent');
+    if (healthPercentEl) healthPercentEl.innerText = `${readiness}%`;
 
+    const readinessPill = document.getElementById('hud-readiness-pill');
     const readinessTag = document.getElementById('readiness-summary-tag');
-    const badgeDesc = document.getElementById('badge-readiness-desc');
-    const detailedSubtext = document.getElementById('readiness-detailed-subtext');
+
+    // Determine if any overdue part is safety-critical (tires, brakes, engine oil)
+    const hasCriticalOverdue = urgentItems.some(({ part, analysis }) => {
+        if (analysis.status !== 'overdue') return false;
+        const n = (part.name || '').toLowerCase();
+        return n.includes('ยาง') || n.includes('เบรก') || n.includes('น้ำมันเครื่อง') || n.includes('น้ำมันเบรก');
+    });
 
     if (overdueCount === 0 && warningCount === 0) {
-        fillGauge.style.stroke = "var(--success)";
+        if (readinessPill) readinessPill.className = "hud-readiness-pill pill-healthy";
         if (readinessTag) {
             readinessTag.className = "status-tag tag-healthy";
             readinessTag.innerText = "พร้อมใช้งาน 100%";
         }
-        if (badgeDesc) {
-            badgeDesc.className = "badge-readiness ready-green";
-            badgeDesc.innerHTML = "✅ สภาพสมบูรณ์พร้อมเดินทาง 100%";
-        }
-        if (detailedSubtext) {
-            detailedSubtext.innerText = `อะไหล่ทุกรายการ (${healthyCount} ชิ้น) ได้รับการดูแลตามกำหนด`;
-        }
     } else if (overdueCount === 0 && warningCount > 0) {
-        fillGauge.style.stroke = "var(--warning)";
+        if (readinessPill) readinessPill.className = "hud-readiness-pill pill-warning";
         if (readinessTag) {
             readinessTag.className = "status-tag tag-warning";
             readinessTag.innerText = `ใกล้ถึงรอบ (${warningCount})`;
         }
-        if (badgeDesc) {
-            badgeDesc.className = "badge-readiness ready-orange";
-            badgeDesc.innerHTML = `🔔 มี ${warningCount} รายการใกล้ครบกำหนด (ความพร้อม ${readiness}%)`;
-        }
-        if (detailedSubtext) {
-            detailedSubtext.innerText = `แนะนำวางแผนเข้ารับบริการในเร็วๆ นี้สำหรับรายการที่ใกล้ถึงกำหนด`;
+    } else if (readiness >= 80 && !hasCriticalOverdue) {
+        // Non-critical minor overdue (e.g. air filter only at 90%) -> calm amber instead of scary red
+        if (readinessPill) readinessPill.className = "hud-readiness-pill pill-warning";
+        if (readinessTag) {
+            readinessTag.className = "status-tag tag-warning";
+            readinessTag.innerText = `พร้อมใช้ · ควรเช็ค ${overdueCount} จุด`;
         }
     } else {
-        fillGauge.style.stroke = "var(--danger)";
+        if (readinessPill) readinessPill.className = "hud-readiness-pill pill-danger";
         if (readinessTag) {
             readinessTag.className = "status-tag tag-overdue";
             readinessTag.innerText = `ต้องดูแลเร่งด่วน (${overdueCount})`;
         }
-        if (badgeDesc) {
-            badgeDesc.className = "badge-readiness ready-red";
-            badgeDesc.innerHTML = `⚠️ มี ${overdueCount} รายการเลยกำหนด (ความพร้อม ${readiness}%)`;
-        }
-        if (detailedSubtext) {
-            detailedSubtext.innerText = `อะไหล่ส่วนใหญ่ (${healthyCount}/${state.parts.length}) ยังอยู่ในเกณฑ์ปกติ แต่ควรเปลี่ยนรายการที่เลยกำหนดโดยเร็ว`;
-        }
     }
+
+    // Render Interactive Side-Profile X-Ray Car Map
+    renderCarXrayMap(urgentItems);
 
     // 3. Lifecycle Spectrum Bar
     const totalParts = Math.max(1, state.parts.length);
@@ -1830,6 +1823,224 @@ function renderDashboard() {
             });
         }
     }
+}
+
+// --- SIDE-PROFILE X-RAY CAR DIAGNOSTIC MAP ---
+let selectedXrayPartId = null;
+
+function getCarPartMapping(part) {
+    const name = (part.name || '').toLowerCase();
+    const cat = part.category || 'other';
+
+    // Layer 1: Specific Thai/English part keyword mapping to side-profile SVG (600x220)
+    if (name.includes('กรองอากาศ') || name.includes('air filter') || name.includes('ไอดี')) {
+        return { x: 116, y: 110, shapeIds: ['xray-shape-airfilter'], zone: 'ห้องเครื่อง · ระบบไอดี', icon: '🌬️' };
+    }
+    if (name.includes('กรองแอร์') || name.includes('cabin') || name.includes('แอร์')) {
+        return { x: 223, y: 111, shapeIds: ['xray-shape-cabin-ac'], zone: 'คอนโซลหน้า · ระบบแอร์', icon: '❄️' };
+    }
+    if (name.includes('เครื่องฟอก') || name.includes('ฟอกอากาศ') || name.includes('purifier')) {
+        return { x: 331, y: 124, shapeIds: ['xray-shape-purifier'], zone: 'ห้องโดยสาร · ฟอกอากาศ', icon: '🍃' };
+    }
+    if (name.includes('น้ำมันเกียร์') || name.includes('เกียร์') || name.includes('transmission')) {
+        return { x: 184, y: 140, shapeIds: ['xray-shape-gearbox'], zone: 'ชุดเกียร์ / ส่งกำลัง', icon: '⚙️' };
+    }
+    if (name.includes('น้ำมันเครื่อง') || name.includes('หัวเทียน') || name.includes('สายพาน') || name.includes('หม้อน้ำ') || name.includes('หล่อเย็น') || name.includes('engine')) {
+        return { x: 144, y: 136, shapeIds: ['xray-shape-engine'], zone: 'ห้องเครื่องยนต์', icon: '🛢️' };
+    }
+    if (name.includes('แบต') || name.includes('battery')) {
+        return { x: 82, y: 127, shapeIds: ['xray-shape-battery'], zone: 'หน้ารถ · ระบบไฟฟ้า', icon: '🔋' };
+    }
+    if (name.includes('เบรก') || name.includes('brake')) {
+        return { x: 452, y: 158, shapeIds: ['xray-wheel-front', 'xray-wheel-rear'], zone: 'ระบบเบรก & ช่วงล่าง', icon: '🛑' };
+    }
+    if (name.includes('ยาง') || name.includes('ล้อ') || name.includes('โช้ค') || name.includes('ช่วงล่าง') || name.includes('tire') || name.includes('wheel')) {
+        return { x: 148, y: 158, shapeIds: ['xray-wheel-front', 'xray-wheel-rear'], zone: 'ยาง & ช่วงล่างทั้ง 4 ล้อ', icon: '🛞' };
+    }
+    if (name.includes('ปัดน้ำฝน') || name.includes('wiper')) {
+        return { x: 210, y: 80, shapeIds: [], zone: 'กระจกหน้า · ที่ปัดน้ำฝน', icon: '🌧️' };
+    }
+    if (name.includes('ไฟหน้า') || name.includes('ไฟท้าย') || name.includes('หลอดไฟ')) {
+        return { x: 65, y: 125, shapeIds: [], zone: 'ระบบไฟส่องสว่าง', icon: '💡' };
+    }
+    if (name.includes('ภาษี') || name.includes('พรบ')) {
+        return { x: 252, y: 69, shapeIds: [], zone: 'ป้ายภาษี / พ.ร.บ. หน้ารถ', icon: '📄', calloutBelow: true };
+    }
+    if (name.includes('ประกัน')) {
+        return { x: 372, y: 67, shapeIds: [], zone: 'ความคุ้มครองประกันภัย', icon: '🛡️', calloutBelow: true };
+    }
+    if (name.includes('ตรวจสภาพ') || name.includes('ตรอ')) {
+        return { x: 495, y: 118, shapeIds: [], zone: 'ตรวจสภาพรอบคัน', icon: '📋' };
+    }
+
+    // Layer 2: Category fallback so any custom user-added part still maps cleanly
+    if (cat === 'engine') return { x: 144, y: 136, shapeIds: ['xray-shape-engine'], zone: 'เครื่องยนต์ & ของเหลว', icon: '🔧' };
+    if (cat === 'wheels') return { x: 452, y: 158, shapeIds: ['xray-wheel-front', 'xray-wheel-rear'], zone: 'ช่วงล่าง & ยาง', icon: '🛞' };
+    if (cat === 'electrical') return { x: 82, y: 127, shapeIds: ['xray-shape-battery'], zone: 'ไฟ & ระบบไฟฟ้า', icon: '⚡' };
+    if (cat === 'documents') return { x: 312, y: 66, shapeIds: [], zone: 'เอกสาร & กฎหมาย', icon: '📄', calloutBelow: true };
+    return { x: 495, y: 118, shapeIds: [], zone: 'อุปกรณ์ & ดูแลทั่วไป', icon: '✨' };
+}
+
+function renderCarXrayMap(urgentItems = []) {
+    const hotspotsLayer = document.getElementById('car-hotspots-layer');
+    if (!hotspotsLayer) return;
+
+    hotspotsLayer.innerHTML = '';
+
+    // Reset all internal SVG X-Ray shapes to default state first
+    const allShapeIds = [
+        'xray-shape-battery',
+        'xray-shape-airfilter',
+        'xray-shape-engine',
+        'xray-shape-gearbox',
+        'xray-shape-cabin-ac',
+        'xray-shape-purifier',
+        'xray-wheel-front',
+        'xray-wheel-rear'
+    ];
+    const shapeWorstStatus = {}; // shapeId -> 'healthy' | 'warning' | 'overdue'
+    const statusPriority = { healthy: 1, warning: 2, overdue: 3 };
+
+    allShapeIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('state-healthy', 'state-warning', 'state-overdue');
+    });
+
+    // Build mapped items with slight de-overlapping if two parts land on the same spot
+    const placedCoords = [];
+    const mappedParts = state.parts.map(part => {
+        const analysis = calculatePartStatus(part, state.car.mileage);
+        const map = getCarPartMapping(part);
+        let x = map.x;
+        let y = map.y;
+
+        // Avoid exact overlap with previously placed hotspots
+        let attempts = 0;
+        while (attempts < 6 && placedCoords.some(p => Math.hypot(p.x - x, p.y - y) < 22)) {
+            attempts++;
+            x += (attempts % 2 === 1 ? 22 : -18);
+            y += (attempts % 2 === 1 ? -10 : 12);
+            x = Math.max(40, Math.min(560, x));
+            y = Math.max(36, Math.min(182, y));
+        }
+        placedCoords.push({ x, y });
+
+        // Track worst status per internal X-Ray shape
+        (map.shapeIds || []).forEach(shapeId => {
+            const prev = shapeWorstStatus[shapeId];
+            if (!prev || statusPriority[analysis.status] > statusPriority[prev]) {
+                shapeWorstStatus[shapeId] = analysis.status;
+            }
+        });
+
+        return { part, analysis, map, x, y };
+    });
+
+    // Apply color states to internal X-Ray SVG mechanical components
+    Object.entries(shapeWorstStatus).forEach(([shapeId, status]) => {
+        const el = document.getElementById(shapeId);
+        if (el) el.classList.add(`state-${status}`);
+    });
+
+    // Auto-select the most urgent part if nothing is selected (or selected part no longer exists)
+    const selectedStillExists = selectedXrayPartId && mappedParts.some(m => m.part.id === selectedXrayPartId);
+    if (!selectedStillExists) {
+        if (urgentItems.length > 0) {
+            selectedXrayPartId = urgentItems[0].part.id;
+        } else {
+            selectedXrayPartId = null;
+        }
+    }
+
+    // Render interactive hotspot pins on top of the 600x220 SVG
+    mappedParts.forEach(({ part, analysis, map, x, y }) => {
+        const leftPct = ((x / 600) * 100).toFixed(2);
+        const topPct = ((y / 220) * 100).toFixed(2);
+        const isActive = part.id === selectedXrayPartId;
+        const statusClass = `pin-${analysis.status}`;
+        const calloutPosClass = (map.calloutBelow || y < 80) ? 'callout-below' : '';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `car-hotspot-pin ${statusClass} ${calloutPosClass} ${isActive ? 'pin-active' : ''}`.trim();
+        btn.style.left = `${leftPct}%`;
+        btn.style.top = `${topPct}%`;
+        btn.dataset.partId = part.id;
+        btn.setAttribute('aria-label', `${part.name} (${analysis.explanation})`);
+
+        const pulseHTML = (analysis.status === 'overdue' || analysis.status === 'warning')
+            ? '<span class="pin-pulse"></span>'
+            : '';
+
+        btn.innerHTML = `
+            ${pulseHTML}
+            <span class="pin-core"></span>
+            <span class="pin-callout">${part.name}</span>
+        `;
+
+        btn.addEventListener('click', () => selectXrayPart(part.id));
+        hotspotsLayer.appendChild(btn);
+    });
+
+    renderXrayInspector(mappedParts);
+}
+
+function selectXrayPart(partId) {
+    selectedXrayPartId = partId;
+    const pins = document.querySelectorAll('#car-hotspots-layer .car-hotspot-pin');
+    pins.forEach(pin => {
+        pin.classList.toggle('pin-active', pin.dataset.partId === partId);
+    });
+
+    const mappedParts = state.parts.map(part => ({
+        part,
+        analysis: calculatePartStatus(part, state.car.mileage),
+        map: getCarPartMapping(part)
+    }));
+    renderXrayInspector(mappedParts);
+}
+
+function renderXrayInspector(mappedParts) {
+    const inspector = document.getElementById('car-xray-inspector');
+    if (!inspector) return;
+
+    const item = mappedParts.find(m => m.part.id === selectedXrayPartId);
+    if (!item) {
+        inspector.innerHTML = `
+            <div class="inspector-placeholder">
+                <span>✅ รถพร้อมใช้งานสมบูรณ์ — คลิกจุดสีเขียวบนตัวรถเพื่อตรวจดูสถานะอะไหล่แต่ละชิ้น</span>
+            </div>
+        `;
+        return;
+    }
+
+    const { part, analysis, map } = item;
+    const statusLabel = analysis.status === 'overdue' ? 'เลยกำหนด'
+        : analysis.status === 'warning' ? 'ใกล้ถึงรอบ'
+        : 'ปกติ';
+    const tagClass = analysis.status === 'overdue' ? 'tag-overdue'
+        : analysis.status === 'warning' ? 'tag-warning'
+        : 'tag-healthy';
+
+    const showInspectBtn = (analysis.status === 'overdue' || analysis.status === 'warning');
+
+    inspector.innerHTML = `
+        <div class="inspector-left">
+            <div class="inspector-zone-icon icon-${analysis.status}">${map.icon}</div>
+            <div class="inspector-text">
+                <div class="inspector-title-row">
+                    <span class="inspector-title">${part.name}</span>
+                    <span class="status-tag ${tagClass}" style="padding: 1px 7px; font-size: 0.68rem;">${statusLabel}</span>
+                    <span class="inspector-zone-badge">${map.zone}</span>
+                </div>
+                <div class="inspector-desc">${analysis.explanation}</div>
+            </div>
+        </div>
+        <div class="inspector-actions">
+            ${showInspectBtn ? `<button type="button" class="btn btn-xs btn-outline-cyan" onclick="openInspectPart('${part.id}')" title="ตรวจสอบแล้วยังใช้งานได้ดี">🔍 สภาพยังดี</button>` : ''}
+            <button type="button" class="btn btn-xs btn-primary" onclick="openLogReplacement('${part.id}')" title="บันทึกการเปลี่ยนอะไหล่">เปลี่ยนแล้ว</button>
+        </div>
+    `;
 }
 
 function updateDocumentSummaryText(elementId, part) {

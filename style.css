@@ -685,6 +685,409 @@ a:hover {
 .legend-dot.dot-warning { background: var(--warning); }
 .legend-dot.dot-overdue { background: var(--danger); }
 
+/* -------------------------------------------------------------
+   SIDE-PROFILE X-RAY CAR DIAGNOSTIC MAP (TUNING GAME HUD STYLE)
+   ------------------------------------------------------------- */
+.hud-readiness-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-muted);
+}
+
+.hud-readiness-pill strong {
+    font-family: var(--font-heading);
+    font-size: 0.88rem;
+    color: var(--text-main);
+}
+
+.hud-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+}
+
+.hud-readiness-pill.pill-healthy {
+    border-color: rgba(0, 230, 118, 0.35);
+    background: rgba(0, 230, 118, 0.08);
+}
+.hud-readiness-pill.pill-healthy strong { color: var(--success); }
+.hud-readiness-pill.pill-healthy .hud-pill-dot { background: var(--success); box-shadow: 0 0 8px var(--success); }
+
+.hud-readiness-pill.pill-warning {
+    border-color: rgba(255, 171, 0, 0.4);
+    background: rgba(255, 171, 0, 0.1);
+}
+.hud-readiness-pill.pill-warning strong { color: var(--warning); }
+.hud-readiness-pill.pill-warning .hud-pill-dot { background: var(--warning); box-shadow: 0 0 8px var(--warning); }
+
+.hud-readiness-pill.pill-danger {
+    border-color: rgba(255, 82, 82, 0.45);
+    background: rgba(255, 82, 82, 0.1);
+}
+.hud-readiness-pill.pill-danger strong { color: var(--danger); }
+.hud-readiness-pill.pill-danger .hud-pill-dot { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+.car-xray-stage {
+    position: relative;
+    width: 100%;
+    border-radius: 14px;
+    padding: 12px 12px 10px;
+    background:
+        radial-gradient(ellipse at 50% 65%, rgba(0, 229, 255, 0.09) 0%, rgba(10, 14, 28, 0.72) 72%),
+        linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+    background-size: 100% 100%, 22px 22px, 22px 22px;
+    border: 1px solid rgba(0, 229, 255, 0.18);
+    overflow: hidden;
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45);
+}
+
+.xray-stage-hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    gap: 8px;
+}
+
+.xray-hud-label {
+    font-family: var(--font-heading);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: rgba(0, 229, 255, 0.75);
+    text-transform: uppercase;
+}
+
+.xray-hud-hint {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.car-xray-canvas {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 600 / 220;
+    user-select: none;
+}
+
+.car-xray-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Internal X-Ray Mechanical Shapes */
+.xray-part-shape {
+    fill: rgba(0, 229, 255, 0.08);
+    stroke: rgba(0, 229, 255, 0.32);
+    stroke-width: 1.2;
+    transition: fill 0.3s ease, stroke 0.3s ease, filter 0.3s ease;
+}
+
+.xray-part-shape.state-healthy {
+    fill: rgba(0, 230, 118, 0.12);
+    stroke: rgba(0, 230, 118, 0.48);
+}
+
+.xray-part-shape.state-warning {
+    fill: rgba(255, 171, 0, 0.22);
+    stroke: rgba(255, 171, 0, 0.85);
+}
+
+.xray-part-shape.state-overdue {
+    fill: rgba(255, 82, 82, 0.28);
+    stroke: rgba(255, 82, 82, 0.95);
+    animation: xrayShapePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes xrayShapePulse {
+    0%, 100% { fill-opacity: 0.28; stroke-opacity: 0.95; }
+    50% { fill-opacity: 0.52; stroke-opacity: 1; }
+}
+
+/* Wheel Assembly Styling */
+.xray-wheel .wheel-tire {
+    fill: rgba(11, 15, 28, 0.9);
+    stroke: rgba(0, 229, 255, 0.55);
+    stroke-width: 3;
+    transition: stroke 0.3s ease;
+}
+
+.xray-wheel .wheel-rim {
+    fill: rgba(0, 229, 255, 0.08);
+    stroke: rgba(0, 229, 255, 0.45);
+    stroke-width: 1.5;
+}
+
+.xray-wheel .wheel-hub {
+    fill: rgba(0, 229, 255, 0.28);
+    stroke: rgba(0, 229, 255, 0.7);
+    stroke-width: 1.2;
+}
+
+.xray-wheel .wheel-spoke {
+    stroke: rgba(0, 229, 255, 0.32);
+    stroke-width: 1.3;
+}
+
+.xray-wheel .wheel-caliper {
+    fill: none;
+    stroke: rgba(0, 230, 118, 0.7);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+}
+
+.xray-wheel.state-healthy .wheel-tire { stroke: rgba(0, 230, 118, 0.65); }
+.xray-wheel.state-warning .wheel-tire { stroke: var(--warning); }
+.xray-wheel.state-warning .wheel-caliper { stroke: var(--warning); }
+.xray-wheel.state-overdue .wheel-tire { stroke: var(--danger); }
+.xray-wheel.state-overdue .wheel-caliper { stroke: var(--danger); }
+
+/* Interactive Hotspot Overlay */
+.car-hotspots-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.car-hotspot-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    background: transparent;
+    border: none;
+    padding: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    transition: transform 0.2s ease, z-index 0.2s ease;
+}
+
+.car-hotspot-pin:hover,
+.car-hotspot-pin.pin-active {
+    transform: translate(-50%, -50%) scale(1.18);
+    z-index: 10;
+}
+
+.pin-core {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid rgba(11, 15, 28, 0.9);
+    position: relative;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.car-hotspot-pin.pin-healthy .pin-core {
+    background: var(--success);
+    box-shadow: 0 0 8px rgba(0, 230, 118, 0.8);
+}
+
+.car-hotspot-pin.pin-warning .pin-core {
+    width: 13px;
+    height: 13px;
+    background: var(--warning);
+    box-shadow: 0 0 12px rgba(255, 171, 0, 0.95);
+}
+
+.car-hotspot-pin.pin-overdue .pin-core {
+    width: 14px;
+    height: 14px;
+    background: var(--danger);
+    box-shadow: 0 0 14px rgba(255, 82, 82, 1);
+}
+
+.car-hotspot-pin.pin-active .pin-core {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+/* Radar Pulse Ring for Warning & Overdue */
+.pin-pulse {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: hotspotRadar 1.8s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+}
+
+.car-hotspot-pin.pin-warning .pin-pulse {
+    border: 2px solid var(--warning);
+}
+
+.car-hotspot-pin.pin-overdue .pin-pulse {
+    border: 2px solid var(--danger);
+}
+
+@keyframes hotspotRadar {
+    0% { transform: scale(0.5); opacity: 0.95; }
+    100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* Floating HUD Callout Label (Always visible on overdue/warning, or on hover/active) */
+.pin-callout {
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(15, 21, 40, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.car-hotspot-pin.callout-below .pin-callout {
+    bottom: auto;
+    top: calc(100% + 2px);
+}
+
+.car-hotspot-pin:hover .pin-callout,
+.car-hotspot-pin.pin-active .pin-callout,
+.car-hotspot-pin.pin-overdue .pin-callout,
+.car-hotspot-pin.pin-warning .pin-callout {
+    opacity: 1;
+}
+
+.car-hotspot-pin.pin-overdue .pin-callout {
+    background: rgba(45, 12, 20, 0.94);
+    border-color: rgba(255, 82, 82, 0.75);
+    color: #ff9e9e;
+}
+
+.car-hotspot-pin.pin-warning .pin-callout {
+    background: rgba(44, 30, 10, 0.94);
+    border-color: rgba(255, 171, 0, 0.75);
+    color: #ffd580;
+}
+
+.car-hotspot-pin.pin-healthy .pin-callout {
+    border-color: rgba(0, 230, 118, 0.55);
+    color: #9effcc;
+}
+
+/* Inspector HUD Bar below the Car */
+.car-xray-inspector {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(11, 15, 28, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-height: 52px;
+}
+
+.inspector-placeholder {
+    width: 100%;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.inspector-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.inspector-zone-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.inspector-zone-icon.icon-healthy { background: rgba(0, 230, 118, 0.12); border-color: rgba(0, 230, 118, 0.35); }
+.inspector-zone-icon.icon-warning { background: rgba(255, 171, 0, 0.14); border-color: rgba(255, 171, 0, 0.4); }
+.inspector-zone-icon.icon-overdue { background: rgba(255, 82, 82, 0.14); border-color: rgba(255, 82, 82, 0.45); }
+
+.inspector-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.inspector-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.inspector-title {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--text-main);
+}
+
+.inspector-zone-badge {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.06);
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+
+.inspector-desc {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+}
+
+.inspector-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 540px) {
+    .car-xray-stage {
+        padding: 10px 8px 8px;
+    }
+    .xray-hud-hint {
+        display: none;
+    }
+    .car-xray-inspector {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .inspector-actions {
+        justify-content: flex-end;
+    }
+}
+
 /* Upcoming Forecast List */
 .upcoming-forecast-list {
     display: flex;
