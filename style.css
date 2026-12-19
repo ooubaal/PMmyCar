@@ -2403,12 +2403,13 @@ a:hover {
         top: auto;
         left: 0;
         right: 0;
-        padding: 8px 16px;
+        z-index: 100;
+        padding: 8px 8px calc(10px + env(safe-area-inset-bottom)) 8px;
         flex-direction: row;
         justify-content: space-between;
         align-items: center;
-        background-color: var(--bg-sidebar);
-        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+        background-color: rgba(11, 15, 28, 0.92);
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.45);
         backdrop-filter: blur(15px);
     }
 
@@ -2424,15 +2425,17 @@ a:hover {
     }
 
     .nav-btn {
-        padding: 8px 12px;
+        padding: 6px 4px;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        font-size: 0.65rem;
-        gap: 4px;
+        font-size: 0.64rem;
+        gap: 3px;
         border-radius: var(--border-radius-sm);
         flex: 1;
         text-align: center;
+        white-space: nowrap;
+        min-width: 0;
     }
 
     .nav-btn:hover svg {
@@ -2451,18 +2454,64 @@ a:hover {
     /* Adjust main content padding and spacing */
     .main-content {
         margin-left: 0;
-        padding: 20px 16px 88px 16px; /* Extra bottom padding for menu bar */
+        padding: 16px 14px calc(92px + env(safe-area-inset-bottom)) 14px; /* Extra bottom padding for menu bar */
     }
 
     .content-header {
         height: auto;
         padding-bottom: 12px;
-        margin-bottom: 16px;
+        margin-bottom: 14px;
+        gap: 10px;
     }
 
-    .dashboard-layout {
+    .dashboard-layout,
+    .dashboard-grid-main {
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: 16px;
+    }
+
+    .dashboard-col {
+        min-width: 0;
+        gap: 16px;
+    }
+
+    .glass-card {
+        padding: 16px;
+    }
+
+    .card-header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .card-header h3 {
+        font-size: 1rem;
+    }
+
+    .card-header .status-tag,
+    .card-header .btn-text,
+    .detail-row .status-tag,
+    .detail-row .btn,
+    .recent-item-cost,
+    .upcoming-item-header .status-tag {
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .detail-row {
+        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 0.85rem;
+    }
+
+    .recent-item-card,
+    .upcoming-forecast-item {
+        min-width: 0;
+    }
+
+    .recent-item-meta {
+        flex-wrap: wrap;
+        gap: 4px 10px;
     }
 
     .timeline-card {
@@ -2480,9 +2529,46 @@ a:hover {
         height: 140px;
     }
 
-    .stats-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
+    /* Compact 2x2 metric grid on mobile */
+    .stats-grid,
+    .dashboard-top-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .stat-card {
+        padding: 12px 12px;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .stat-card .stat-icon {
+        font-size: 1.35rem;
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+    }
+
+    .stat-card .stat-val {
+        font-size: 1.25rem;
+        line-height: 1.15;
+        word-break: break-word;
+    }
+
+    .stat-card .stat-lbl {
+        font-size: 0.7rem;
+        line-height: 1.25;
+    }
+
+    /* Keep total spending readable on narrow phones */
+    #stat-card-cost .stat-val {
+        font-size: 1.05rem;
+    }
+
+    /* Comfortable tap targets for X-Ray car hotspots on mobile */
+    .car-hotspot-pin {
+        padding: 9px;
     }
 
     .settings-grid {
